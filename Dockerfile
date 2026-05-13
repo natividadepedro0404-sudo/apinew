@@ -1,21 +1,17 @@
-FROM python:3.11-slim
+FROM php:8.2-apache
 
-WORKDIR /app
+# Instalar extensões necessárias
+RUN docker-php-ext-install mysqli pdo pdo_mysql
 
-# Instalar dependências do sistema
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+# Habilitar mod_rewrite
+RUN a2enmod rewrite
 
-# Copiar requirements primeiro (melhor cache)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copiar arquivos para o Apache
+COPY . /var/www/html/
 
-# Copiar o resto do código
-COPY . .
+# Configurar permissões
+RUN chown -R www-data:www-data /var/www/html && \
+    chmod -R 755 /var/www/html
 
-# Expor a porta
-EXPOSE 8080
-
-# Comando para rodar
-CMD ["python3", "main.py"]
+# Expor porta 80
+EXPOSE 80
